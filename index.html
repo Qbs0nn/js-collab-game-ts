@@ -1,13 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script type="module" src="./dist/app.js" defer></script>
-    <title>Gra</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ucieczka z wyspy</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-    <h1>Gra w konsoli. Uruchom za pomocą F12 lub PPM -> Wykonaj inspekcję</h1>
-    <p>Gra pod tytułem Ucieczka z wyspy</p>
+  <main>
+    <header>
+      <h1>Ucieczka z wyspy</h1>
+      <p class="szary">Zdobądź kartę i kluczyki, przejdź przez ściany budynku i odpłyń motorówką. Lewo i prawo trzeba robić na zmianę, każdy ruch kosztuje energię.</p>
+    </header>
+
+    <ol id="mapa">
+      <li>Cela</li>
+      <li>Magazyn</li>
+      <li>Lobby</li>
+      <li>Ściany</li>
+      <li>Plaża</li>
+    </ol>
+
+    <section class="panel">
+      <div class="naglowek">
+        <h2 id="pokoj"></h2>
+        <span class="szary" id="numer"></span>
+      </div>
+      <p class="szary" id="opis"></p>
+      <p id="wiadomosc"></p>
+    </section>
+
+    <section class="staty">
+      <div class="panel">
+        <span class="etykieta">Energia</span>
+        <b id="energia"></b>
+        <div class="pasek"><span id="pasek"></span></div>
+      </div>
+      <div class="panel">
+        <span class="etykieta">Przedmioty</span>
+        <ul id="plecak">
+          <li data-p="karta">Karta</li>
+          <li data-p="kluczyki">Kluczyki</li>
+          <li data-p="bron">Broń</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="przyciski">
+      <button id="lewo">← Lewo</button>
+      <button id="prawo">Prawo →</button>
+      <button id="rozejrzyj" class="jasny">Rozejrzyj się</button>
+      <button data-akcja="karta" class="jasny">Weź kartę</button>
+      <button data-akcja="sekret" class="jasny">Szukaj sekretu</button>
+      <button data-akcja="kluczyki" class="jasny">Weź kluczyki</button>
+      <button data-akcja="ucieczka" class="jasny">Uciekaj</button>
+      <button id="restart" class="jasny">Od nowa</button>
+    </section>
+
+    <h3 class="etykieta">Dziennik</h3>
+    <ul id="log"></ul>
+  </main>
+  <script type="module" src="./dist/ui.js"></script>
 </body>
 </html>
