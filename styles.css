@@ -245,7 +245,7 @@ h2 {
 
     background: var(--sage);
     border-radius: inherit;
-    transition: width 0.5s ease;
+    transition: width 0.7s ease-in-out;
 }
 
 /* INVENTORY */
