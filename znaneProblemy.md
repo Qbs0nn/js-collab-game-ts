@@ -5,9 +5,7 @@
     - ai nic nie znalazlo na szybko
     - nie znaleziono prawidlowego odtworzenia bledu
 
-2. UI nie blokuje sie od razu po przegranej walce, blokowanie dziala jednak poprawnie i nie pozwala na wykonanie ruchu - dzieje sie to po prostu po probie
-    klikniecia czegokolwiek na ekranie.
-
 # Naprawione
 + Komunikaty glitchuja sie, a komunikat o wygranej walce nie znika poprawnie po opuszczeniu pokoju.
 + Przyciski nie renderuje poprawnej szerkosci po zmianie ich ilosci (np gdy nie mozna isc do tylu lub do przodu)
++ Naprawiono blad, ktory powodowal, ze przyciski nie blokowaly sie poprawnie zaraz po przegranej walce.
