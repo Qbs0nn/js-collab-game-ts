@@ -1,15 +1,13 @@
 import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja } from "./engine.js"
 
 export type TypWiadomosci = "info" | "dobrze" | "zle" | "walka"
-
 export let gra: Stan = { ...stanPoczatkowy }
 export let trwaWalka = false
 
-// ui podmienia to na swoją funkcję, domyślnie piszemy do konsoli
 export let pisz = (tekst: string, typ: TypWiadomosci = "info"): void => console.log(tekst)
 export function ustawPisz(f: typeof pisz) { pisz = f }
 
-const czekaj = (ms: number) => new Promise(r => setTimeout(r, ms))
+const czekaj = (ms: number) => new Promise(r => setTimeout(r, ms)) // funkcja do odczekania czasu, zeby nie spamic setTimeout()
 
 let wykonujeAkcje = false
 
@@ -17,7 +15,7 @@ export function start() {
     wykonujeAkcje = false
     gra = { ...stanPoczatkowy }
     trwaWalka = false
-    pisz(`Witamy w ucieczce z wyspy! Masz ${maks_energia} energii. Do poruszania wykonać lewo i prawo na zmianę.`)
+    pisz(`Ucieczka z wyspy. Masz ${maks_energia} energii.`)
 }
 
 export const nazwaPokoju = (nr: number) => pokoje[nr - 1] ?? pokoje[5]
@@ -75,7 +73,7 @@ export async function rozejrzyj() {
 }
 
 export async function idz(kierunek: Kierunek) {
-    if (gra.koniec || trwaWalka || wykonujeAkcje) return
+    if (gra.koniec || trwaWalka || wykonujeAkcje) return // cos ciagle chyba je po 2, a nie 1 energii podczas posiadania bronii.
 
     wykonujeAkcje = true
 
@@ -108,12 +106,12 @@ export function akcja(co: Akcja) {
     if (co === "karta" || co === "kluczyki") {
         if (gra[co]) return pisz("To już masz.")
         gra[co] = true
-        pisz(co === "karta" ? "Podniesiono kartę! Czujesz, że coś tu jeszcze jest..." : "Podniesiono kluczyki!", "dobrze")
+        pisz(co === "karta" ? "Podniesiono kartę. Czujesz, że coś tu jeszcze jest..." : "Podniesiono kluczyki!", "dobrze")
     } else if (co === "sekret") {
         if (gra.bron) return pisz("Broń już znaleziona, nic więcej tu nie ma.")
         if (Math.random() < 0.2) {
             gra.bron = true
-            pisz("Znalazłeś sekretną broń na Epsztojkę!", "dobrze")
+            pisz("Znalazłeś sekretną broń na Epsztojka", "dobrze")
         } else pisz("Nic nie znalazłeś... ale szukaj dalej.")
     } else {
         if (!gra.kluczyki) return pisz("Do ucieczki potrzebujesz kluczyków.", "zle")

@@ -10,9 +10,13 @@ import {
     TypWiadomosci
 } from "./app.js"
 import { maks_energia, Akcja } from "./engine.js"
-const $ = (id: string) => document.getElementById(id)!
+
+// aliasy 
+const $ = (id: string) => document.getElementById(id)! // alias zeby nie pisac co chwile getElement...
 const log = $("log")
 const wiadomosc = $("wiadomosc")
+
+// opisy pokoi. 
 const opisy = [
     "Zamknięta cela.",
     "Stary magazyn. Na biurku może leżeć karta, a w kątach coś więcej.",
@@ -63,7 +67,7 @@ function odswiez() {
         b.hidden = !pokaz
     })
     document.querySelectorAll<HTMLButtonElement>("button:not(#restart)").forEach(b => {
-        b.disabled = trwaWalka || gra.koniec
+        b.disabled = trwaWalka || gra.koniec || gra.lostFight
     })
 }
 ustawPisz((tekst: string, typ: TypWiadomosci = "info") => {
