@@ -10,7 +10,7 @@
   <main>
     <header>
       <h1>Ucieczka z wyspy</h1>
-      <p class="szary">Zdobądź kartę i kluczyki, przejdź przez ściany budynku i odpłyń motorówką. Lewo i prawo trzeba robić na zmianę, każdy ruch kosztuje energię.</p>
+      <p class="szary">Zdobądź kartę i kluczyki, przejdź przez ściany budynku i odpłyń motorówką. ruchy lewo i prawo trzeba robić na zmianę, każdy ruch kosztuje energię.</p>
     </header>
 
     <ol id="mapa">
@@ -47,14 +47,20 @@
     </section>
 
     <section class="przyciski">
-      <button id="lewo">← Lewo</button>
-      <button id="prawo">Prawo →</button>
-      <button id="rozejrzyj" class="jasny">Rozejrzyj się</button>
-      <button data-akcja="karta" class="jasny">Weź kartę</button>
-      <button data-akcja="sekret" class="jasny">Szukaj sekretu</button>
-      <button data-akcja="kluczyki" class="jasny">Weź kluczyki</button>
-      <button data-akcja="ucieczka" class="jasny">Uciekaj</button>
-      <button id="restart" class="jasny">Od nowa</button>
+      <div class="wiersz">
+          <button id="tyl">↓ Idź do tyłu</button>
+          <button id="przod">↑ Idź do przodu</button>
+      </div>
+      <div class="wiersz">
+          <button id="rozejrzyj">Rozejrzyj się</button>
+          <button data-akcja="karta">Weź kartę</button>
+          <button data-akcja="sekret">Szukaj sekretu</button>
+          <button data-akcja="kluczyki">Weź kluczyki</button>
+          <button data-akcja="ucieczka">Uciekaj</button>
+      </div>
+      <div class="wiersz">
+          <button id="restart">Od nowa</button>
+      </div>
     </section>
 
     <h3 class="etykieta">Dziennik</h3>

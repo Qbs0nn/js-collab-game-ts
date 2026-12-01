@@ -19,7 +19,7 @@ export interface Stan {
     koniec: boolean,
     wygrana: boolean
 }
-export type Kierunek = "prawo" | "lewo";
+export type Kierunek = "przod" | "tyl";
 export type Akcja = "karta" | "sekret" | "kluczyki" | "ucieczka";
 
 export const stanPoczatkowy: Stan = {

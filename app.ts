@@ -11,10 +11,13 @@ export function ustawPisz(f: typeof pisz) { pisz = f }
 
 const czekaj = (ms: number) => new Promise(r => setTimeout(r, ms))
 
+let wykonujeAkcje = false
+
 export function start() {
+    wykonujeAkcje = false
     gra = { ...stanPoczatkowy }
     trwaWalka = false
-    pisz(`Witamy w ucieczce z wyspy! Masz ${maks_energia} energii. Lewo i prawo trzeba robić na zmianę.`)
+    pisz(`Witamy w ucieczce z wyspy! Masz ${maks_energia} energii. Do poruszania wykonać lewo i prawo na zmianę.`)
 }
 
 export const nazwaPokoju = (nr: number) => pokoje[nr - 1] ?? pokoje[5]
@@ -45,12 +48,11 @@ async function walka() {
         pisz("Nie masz broni... szanse na wygraną to tylko 25%.", "walka")
         await czekaj(1500)
         gra.lostFight = Math.random() >= 0.25
-        wynik = gra.lostFight ? "Epsztojka cię pokonała..." : "Udało się! Szybko, uciekaj!"
+        wynik = gra.lostFight ? "Epsztojka cię pokonał..." : "Udało się! Szybko, uciekaj!"
     }
     gra.didFightOccur = true
     trwaWalka = false
     pisz(wynik, gra.lostFight ? "zle" : "dobrze")
-    zakonczTure(0) // ruch już zapłacony w idz()
 }
 
 export async function rozejrzyj() {
@@ -73,26 +75,33 @@ export async function rozejrzyj() {
 }
 
 export async function idz(kierunek: Kierunek) {
-    if (gra.koniec || trwaWalka) return
-    // nieparzysty pokój: lewo idzie do przodu, parzysty: prawo
-    const doPrzodu = (gra.pokoj % 2 === 1) === (kierunek === "lewo")
-    gra.pokoj += doPrzodu ? 1 : -1
+    if (gra.koniec || trwaWalka || wykonujeAkcje) return
 
-    if (gra.pokoj < 1) {
-        pisz("Napotkałeś ścianę!", "zle")
-        gra.pokoj = 1
-    } else if (gra.pokoj > 5) {
-        pisz("Nie zagłębiaj się w wyspę... to zły kierunek.", "zle")
-        gra.pokoj = 5
-    } else {
-        pisz(`Jesteś w: ${nazwaPokoju(gra.pokoj)}`)
+    wykonujeAkcje = true
+
+    try {
+        const doPrzodu = kierunek === "przod"
+        gra.pokoj += doPrzodu ? 1 : -1
+
+        if (gra.pokoj < 1) {
+            pisz("Napotkałeś ścianę!", "zle")
+            gra.pokoj = 1
+        } else if (gra.pokoj > 5) {
+            pisz("Nie możesz iść dalej!", "zle")
+            gra.pokoj = 5
+        } else {
+            pisz(`Jesteś w: ${nazwaPokoju(gra.pokoj)}`)
+        }
+        zakonczTure()
+        if (!gra.koniec) {
+            await rozejrzyj()
+        }
+    } finally {
+        wykonujeAkcje = false
     }
-    zakonczTure()
-    if (!gra.koniec) await rozejrzyj()
 }
-
 export function akcja(co: Akcja) {
-    if (gra.koniec || trwaWalka) return
+    if (gra.koniec || trwaWalka || wykonujeAkcje) return
     const tutaj = { karta: 2, sekret: 2, kluczyki: 3, ucieczka: 5 }[co]
     if (gra.pokoj !== tutaj) return pisz("Tej akcji nie zrobisz w tym pokoju.", "zle")
 
