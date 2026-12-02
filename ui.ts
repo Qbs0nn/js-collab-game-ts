@@ -30,10 +30,7 @@ function odswiez() {
     $("pokoj").textContent = nazwaPokoju(gra.pokoj)
     $("opis").textContent = opisy[gra.pokoj - 1]
     $("energia").textContent = `${gra.energia} / ${maks_energia}`
-    const procent = Math.max(
-        0,
-        Math.min(100, (gra.energia / maks_energia) * 100)
-    )
+    const procent = Math.max(0, Math.min(100, (gra.energia / maks_energia) * 100))
     $("pasek").style.width = `${procent}%`
     document.querySelectorAll<HTMLElement>("#mapa li").forEach((li, i) => {
         li.classList.toggle("tu", i + 1 === gra.pokoj)

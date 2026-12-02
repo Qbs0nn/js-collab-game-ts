@@ -5,6 +5,9 @@
     - ai nic nie znalazlo na szybko
     - nie znaleziono prawidlowego odtworzenia bledu
 
+2. zmienna gra jest globalna wsm wiec moza ustawic sobie w statusie co sie tylko podoba.
+
+
 # Naprawione
 + Komunikaty glitchuja sie, a komunikat o wygranej walce nie znika poprawnie po opuszczeniu pokoju.
 + Przyciski nie renderuje poprawnej szerkosci po zmianie ich ilosci (np gdy nie mozna isc do tylu lub do przodu)
