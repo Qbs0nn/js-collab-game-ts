@@ -6,7 +6,15 @@ export const pokoje: string[] = [
     "Lobby",
     "Ściany budynku",
     "Plaża",
-    "Nieznane pomieszczenie"
+]
+
+// opisy pokoi. 
+export const opisyPokoi = [
+    "Zamknięta cela.",
+    "Stary magazyn. Na biurku może leżeć karta, a w kątach coś więcej.",
+    "Lobby budynku. Gdzieś tutaj powinny być kluczyki do motorówki.",
+    "Ściany budynku. Bez karty nie przejdziesz, a za nimi ktoś czeka...",
+    "Plaża. Motorówka stoi przy brzegu."
 ]
 
 // typowanie stanu gierki

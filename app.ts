@@ -1,4 +1,5 @@
-import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja, TypWiadomosci } from "./dane.js"
+import { maks_energia, pokoje, stanPoczatkowy } from "./dane.js"
+import type { Stan, Kierunek, Akcja, TypWiadomosci } from "./dane.js"
 import { odswiez } from './ui.js'
 export let gra: Stan = { ...stanPoczatkowy }
 export let trwaWalka = false
@@ -36,9 +37,10 @@ function zakonczTure(koszt = 1): void {
 }
 
 async function walka() {
-    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
+    if(gra.statusGry !== "trwa" || trwaWalka) return
     const signal = gameController?.signal
     trwaWalka = true
+    odswiez() // wylaczenie przyciskow w trakcie walki
     let wynik = "Masz broń! Epsztojka na jej widok ucieka, droga wolna."
 
     try {
@@ -53,22 +55,23 @@ async function walka() {
         await czekaj(1500)
         if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
         gra.statusGry = Math.random() >= 0.25 ? "przegrana_walka" : gra.statusGry
-        wynik = gra.statusGry === "przegrana_walka" ? "Epsztojka cię pokonał..." : "Udało się! Szybko, uciekaj!"
+        wynik = gra.statusGry === "przegrana_walka" ? "Epsztojka cię pokonał... Wracasz do celi. Koniec gry" : "Udało się! Szybko, uciekaj!"
     }
 
         gra.didFightOccur = true
         pisz(wynik, gra.statusGry === "przegrana_walka" ? "zle" : "dobrze")
     } finally {
         if(signal?.aborted) trwaWalka = false
+        odswiez()
     }
 }
 
 export async function rozejrzyj() {
-    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
+    if(gra.statusGry !== "trwa" || trwaWalka) return
     
     switch (gra.pokoj) {
         case 1: pisz("W celi nie ma nic ciekawego."); break
-        case 2: pisz(gra.karta ? "Karta już zabrana. Może coś jeszcze tu leży?" : "Na biurku leży karta."); break
+        case 2: pisz(gra.karta ? gra.bron ? "Nie ma już tutaj nic do podniesienia." : "Podniesiono już kartę. Może leży tu coś jeszcze?" : "Na biurku leży karta."); break
         case 3: pisz(gra.kluczyki ? "Kluczyki już zabrane." : "Na półce leżą kluczyki."); break
         case 4:
             if (!gra.karta) {
@@ -86,9 +89,7 @@ export async function rozejrzyj() {
 }
 
 export async function idz(kierunek: Kierunek) {
-    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
-    wykonujeAkcje = true
-
+    if(gra.statusGry !== "trwa" || trwaWalka) return
     try {
         const doPrzodu = kierunek === "przod"
         gra.pokoj += doPrzodu ? 1 : -1
@@ -106,9 +107,7 @@ export async function idz(kierunek: Kierunek) {
         if (gra.statusGry === "trwa") {
             await rozejrzyj()
         }
-    } finally {
-        wykonujeAkcje = false
-    }
+    } finally {}
 }
 export function akcja(co: Akcja) {
     if(gra.statusGry !== "trwa") return

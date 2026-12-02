@@ -11,21 +11,14 @@ import {
     exportJSON,
     pisz
 } from "./app.js"
-import { maks_energia, Akcja, TypWiadomosci } from "./dane.js"
+import { maks_energia, opisyPokoi as opisy } from "./dane.js"
+import type { Akcja, TypWiadomosci } from "./dane.js"
 
 // aliasy 
 const $ = (id: string) => document.getElementById(id)! // alias zeby nie pisac co chwile getElement...
 const log = $("log")
 const wiadomosc = $("wiadomosc")
 
-// opisy pokoi. 
-const opisy = [
-    "Zamknięta cela.",
-    "Stary magazyn. Na biurku może leżeć karta, a w kątach coś więcej.",
-    "Lobby budynku. Gdzieś tutaj powinny być kluczyki do motorówki.",
-    "Ściany budynku. Bez karty nie przejdziesz, a za nimi ktoś czeka...",
-    "Plaża. Motorówka stoi przy brzegu."
-]
 function widocznosc(id: string, pokaz: boolean) {
     $(id).hidden = !pokaz
 }
@@ -66,7 +59,7 @@ export function odswiez() {
         b.hidden = !pokaz
     })
     document.querySelectorAll<HTMLButtonElement>(".przyciski button:not(#restart)").forEach(b => {
-        b.disabled = gra.statusGry !== "trwa"
+        b.disabled = gra.statusGry !== "trwa" || trwaWalka
     })
 }
 ustawPisz((tekst: string, typ: TypWiadomosci = "info") => {
