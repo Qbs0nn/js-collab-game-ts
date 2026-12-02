@@ -1,3 +1,4 @@
+// stale zmienne jakies
 export const maks_energia: number = 13
 export const pokoje: string[] = [
     "Cele",
@@ -8,6 +9,7 @@ export const pokoje: string[] = [
     "Nieznane pomieszczenie"
 ]
 
+// typowanie stanu gierki
 export interface Stan {
     pokoj: number,
     energia: number,
@@ -19,9 +21,13 @@ export interface Stan {
     koniec: boolean,
     wygrana: boolean
 }
-export type Kierunek = "przod" | "tyl";
-export type Akcja = "karta" | "sekret" | "kluczyki" | "ucieczka";
 
+// typy
+export type Kierunek = "przod" | "tyl"
+export type Akcja = "karta" | "sekret" | "kluczyki" | "ucieczka"
+export type TypWiadomosci = "info" | "dobrze" | "zle" | "walka"
+
+// stan poczatkowy giereczki
 export const stanPoczatkowy: Stan = {
     pokoj: 1,
     energia: maks_energia,

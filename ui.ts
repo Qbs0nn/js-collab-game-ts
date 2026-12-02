@@ -7,9 +7,8 @@ import {
     rozejrzyj,
     ustawPisz,
     nazwaPokoju,
-    TypWiadomosci
 } from "./app.js"
-import { maks_energia, Akcja } from "./engine.js"
+import { maks_energia, Akcja, TypWiadomosci } from "./engine.js"
 
 // aliasy 
 const $ = (id: string) => document.getElementById(id)! // alias zeby nie pisac co chwile getElement...

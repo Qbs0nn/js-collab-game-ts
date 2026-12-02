@@ -1,6 +1,4 @@
-import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja } from "./engine.js"
-
-export type TypWiadomosci = "info" | "dobrze" | "zle" | "walka"
+import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja, TypWiadomosci } from "./engine.js"
 export let gra: Stan = { ...stanPoczatkowy }
 export let trwaWalka = false
 
