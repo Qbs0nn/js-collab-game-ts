@@ -8,7 +8,7 @@ import {
     ustawPisz,
     nazwaPokoju,
 } from "./app.js"
-import { maks_energia, Akcja, TypWiadomosci } from "./engine.js"
+import { maks_energia, Akcja, TypWiadomosci } from "./dane.js"
 
 // aliasy 
 const $ = (id: string) => document.getElementById(id)! // alias zeby nie pisac co chwile getElement...
@@ -63,7 +63,7 @@ export function odswiez() {
         b.hidden = !pokaz
     })
     document.querySelectorAll<HTMLButtonElement>("button:not(#restart)").forEach(b => {
-        b.disabled = trwaWalka || gra.koniec || gra.lostFight
+        b.disabled = gra.statusGry !== "trwa"
     })
 }
 ustawPisz((tekst: string, typ: TypWiadomosci = "info") => {

@@ -16,16 +16,15 @@ export interface Stan {
     karta: boolean,
     kluczyki: boolean,
     bron: boolean,
-    lostFight: boolean,
     didFightOccur: boolean,
-    koniec: boolean,
-    wygrana: boolean
+    statusGry: StatusGry
 }
 
 // typy
 export type Kierunek = "przod" | "tyl"
 export type Akcja = "karta" | "sekret" | "kluczyki" | "ucieczka"
 export type TypWiadomosci = "info" | "dobrze" | "zle" | "walka"
+export type StatusGry = "trwa" | "wygrana" | "przegrana_walka" | "brak_energii"
 
 // stan poczatkowy giereczki
 export const stanPoczatkowy: Stan = {
@@ -34,8 +33,6 @@ export const stanPoczatkowy: Stan = {
     karta: false,
     kluczyki: false,
     bron: false,
-    lostFight: false,
     didFightOccur: false,
-    koniec: false,
-    wygrana: false
+    statusGry: "trwa"
 }

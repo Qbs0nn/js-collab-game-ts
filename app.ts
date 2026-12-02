@@ -1,4 +1,4 @@
-import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja, TypWiadomosci } from "./engine.js"
+import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja, TypWiadomosci } from "./dane.js"
 import { odswiez } from './ui.js'
 export let gra: Stan = { ...stanPoczatkowy }
 export let trwaWalka = false
@@ -24,53 +24,57 @@ export const nazwaPokoju = (nr: number) => pokoje[nr - 1] ?? pokoje[5]
 
 function zakonczTure(koszt = 1): void {
     gra.energia -= koszt
-    if (gra.wygrana) {
-        gra.koniec = true
+    if (gra.statusGry === "wygrana") {
         pisz("Wygrana! Odpłynąłeś motorówką z wyspy JOT.E", "dobrze")
-    } else if (gra.lostFight) {
-        gra.koniec = true
+    } else if (gra.statusGry === "przegrana_walka") {
         pisz("Przegrałeś walkę i wracasz do celi. Koniec gry.", "zle")
     } else if (gra.energia <= 0) {
-        gra.koniec = true
+        gra.statusGry = "brak_energii"
         pisz("Zużyłeś całą siłę i padasz z nóg. Porażka.", "zle")
     }
     odswiez()
 }
 
 async function walka() {
+    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
     const signal = gameController?.signal
-    if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
     trwaWalka = true
+    let wynik = "Masz broń! Epsztojka na jej widok ucieka, droga wolna."
+
+    try {
     pisz("Coś jest nie tak...", "walka")
     await czekaj(1500)
     if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
     pisz("Epsztojka pojawia się przed tobą i zasłania drogę do motorówki! Musicie walczyć.", "walka")
     await czekaj(1500)
     if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
-
-    let wynik = "Masz broń! Epsztojka na jej widok ucieka, droga wolna."
     if (!gra.bron) {
         pisz("Nie masz broni... szanse na wygraną to tylko 25%.", "walka")
         await czekaj(1500)
         if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
-        gra.lostFight = Math.random() >= 0.25
-        wynik = gra.lostFight ? "Epsztojka cię pokonał..." : "Udało się! Szybko, uciekaj!"
+        gra.statusGry = Math.random() >= 0.25 ? "przegrana_walka" : gra.statusGry
+        wynik = gra.statusGry === "przegrana_walka" ? "Epsztojka cię pokonał..." : "Udało się! Szybko, uciekaj!"
     }
-    gra.didFightOccur = true
-    trwaWalka = false
-    gra.koniec = gra.lostFight
-    pisz(wynik, gra.lostFight ? "zle" : "dobrze")
+
+        gra.didFightOccur = true
+        pisz(wynik, gra.statusGry === "przegrana_walka" ? "zle" : "dobrze")
+    } finally {
+        if(signal?.aborted) trwaWalka = false
+    }
 }
 
 export async function rozejrzyj() {
+    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
+    
     switch (gra.pokoj) {
         case 1: pisz("W celi nie ma nic ciekawego."); break
         case 2: pisz(gra.karta ? "Karta już zabrana. Może coś jeszcze tu leży?" : "Na biurku leży karta."); break
         case 3: pisz(gra.kluczyki ? "Kluczyki już zabrane." : "Na półce leżą kluczyki."); break
         case 4:
             if (!gra.karta) {
-                pisz("Bez karty nie przejdziesz przez ściany budynku. Wracasz.", "zle")
+                pisz("Bez karty nie przejdziesz przez ściany budynku. Wracasz do Pokoju nr 3.", "zle")
                 gra.pokoj = 3
+                odswiez()
             } else if (!gra.didFightOccur) {
                 await walka()
             } else {
@@ -82,8 +86,7 @@ export async function rozejrzyj() {
 }
 
 export async function idz(kierunek: Kierunek) {
-    if (gra.koniec || trwaWalka || wykonujeAkcje) return // cos ciagle chyba je po 2, a nie 1 energii podczas posiadania bronii.
-
+    if(gra.statusGry !== "trwa" || trwaWalka || wykonujeAkcje) return
     wykonujeAkcje = true
 
     try {
@@ -100,7 +103,7 @@ export async function idz(kierunek: Kierunek) {
             pisz(`Jesteś w: ${nazwaPokoju(gra.pokoj)}`)
         }
         zakonczTure()
-        if (!gra.koniec) {
+        if (gra.statusGry === "trwa") {
             await rozejrzyj()
         }
     } finally {
@@ -108,7 +111,7 @@ export async function idz(kierunek: Kierunek) {
     }
 }
 export function akcja(co: Akcja) {
-    if (gra.koniec || trwaWalka || wykonujeAkcje) return
+    if(gra.statusGry !== "trwa") return
     const tutaj = { karta: 2, sekret: 2, kluczyki: 3, ucieczka: 5 }[co]
     if (gra.pokoj !== tutaj) return pisz("Tej akcji nie zrobisz w tym pokoju.", "zle")
 
@@ -124,7 +127,7 @@ export function akcja(co: Akcja) {
         } else pisz("Nic nie znalazłeś... ale szukaj dalej.")
     } else {
         if (!gra.kluczyki) return pisz("Do ucieczki potrzebujesz kluczyków.", "zle")
-        gra.wygrana = true
+        gra.statusGry = "wygrana"
     }
     zakonczTure()
 }
@@ -132,13 +135,25 @@ export function akcja(co: Akcja) {
 export const exportJSON = () => JSON.stringify(gra)
 
 export function importJSON(text: string): boolean {
-    let d: any
+    let d: unknown
     try { d = JSON.parse(text) } catch { return false }
     if (!d || typeof d !== "object") return false
-    if (!Number.isInteger(d.pokoj) || d.pokoj < 1 || d.pokoj > 5) return false
-    if (!Number.isInteger(d.energia) || d.energia < 0 || d.energia > maks_energia) return false
-    const pola = ["karta", "kluczyki", "bron", "lostFight", "didFightOccur", "koniec", "wygrana"] as const
-    if (pola.some(p => typeof d[p] !== "boolean")) return false
-    gra = { pokoj: d.pokoj, energia: d.energia, ...Object.fromEntries(pola.map(p => [p, d[p]])) } as Stan
+    const o = d as Record<string, unknown>   // [1] tylko ta linijka jest nowa
+
+    if (typeof o.pokoj !== "number" || !Number.isInteger(o.pokoj) || o.pokoj < 1 || o.pokoj > 5) return false
+    if (typeof o.energia !== "number" || !Number.isInteger(o.energia) || o.energia < 0 || o.energia > maks_energia) return false
+
+    const pola = ["karta", "kluczyki", "bron", "didFightOccur"] as const              // [2] aktualne pola
+    if (pola.some(p => typeof o[p] !== "boolean")) return false
+
+    const statusy = ["trwa", "wygrana", "przegrana_walka", "brak_energii"]           // [3] nowe pole
+    if (typeof o.statusGry !== "string" || !statusy.includes(o.statusGry)) return false
+
+    gameController?.abort("Wczytano zapis")   // [4] to samo co w start(), żeby trwająca walka nie pisała do wczytanej gry
+    gameController = new AbortController()
+    trwaWalka = false
+    wykonujeAkcje = false
+
+    gra = { pokoj: o.pokoj, energia: o.energia, statusGry: o.statusGry, ...Object.fromEntries(pola.map(p => [p, o[p]])) } as Stan
     return true
 }
