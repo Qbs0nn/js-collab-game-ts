@@ -26,7 +26,7 @@ const opisy = [
 function widocznosc(id: string, pokaz: boolean) {
     $(id).hidden = !pokaz
 }
-function odswiez() {
+export function odswiez() {
     $("pokoj").textContent = nazwaPokoju(gra.pokoj)
     $("opis").textContent = opisy[gra.pokoj - 1]
     $("energia").textContent = `${gra.energia} / ${maks_energia}`
@@ -79,8 +79,6 @@ ustawPisz((tekst: string, typ: TypWiadomosci = "info") => {
 
     void wiadomosc.offsetWidth
     wiadomosc.classList.add("nowa")
-
-    odswiez()
 })
 
 $("przod").onclick = () => idz("przod")
@@ -93,5 +91,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-akcja]").forEach(b => {
 $("restart").onclick = () => {
     log.replaceChildren()
     start()
+    odswiez()
 }
 start()
+odswiez()

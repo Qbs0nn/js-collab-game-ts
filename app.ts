@@ -1,4 +1,5 @@
 import { maks_energia, pokoje, stanPoczatkowy, Stan, Kierunek, Akcja, TypWiadomosci } from "./engine.js"
+import { odswiez } from './ui.js'
 export let gra: Stan = { ...stanPoczatkowy }
 export let trwaWalka = false
 
@@ -8,8 +9,11 @@ export function ustawPisz(f: typeof pisz) { pisz = f }
 const czekaj = (ms: number) => new Promise(r => setTimeout(r, ms)) // funkcja do odczekania czasu, zeby nie spamic setTimeout()
 
 let wykonujeAkcje = false
+let gameController: AbortController | null = null
 
-export function start() {
+export function start(): void {
+    gameController?.abort("Game reset")
+    gameController = new AbortController() // Nowa gra utworzona w trakcie walki miala od razu przypisane zmienne didFightOccur itp. To powinno to naprawic.
     wykonujeAkcje = false
     gra = { ...stanPoczatkowy }
     trwaWalka = false
@@ -18,7 +22,7 @@ export function start() {
 
 export const nazwaPokoju = (nr: number) => pokoje[nr - 1] ?? pokoje[5]
 
-function zakonczTure(koszt = 1) {
+function zakonczTure(koszt = 1): void {
     gra.energia -= koszt
     if (gra.wygrana) {
         gra.koniec = true
@@ -30,24 +34,31 @@ function zakonczTure(koszt = 1) {
         gra.koniec = true
         pisz("Zużyłeś całą siłę i padasz z nóg. Porażka.", "zle")
     }
+    odswiez()
 }
 
 async function walka() {
+    const signal = gameController?.signal
+    if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
     trwaWalka = true
     pisz("Coś jest nie tak...", "walka")
     await czekaj(1500)
+    if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
     pisz("Epsztojka pojawia się przed tobą i zasłania drogę do motorówki! Musicie walczyć.", "walka")
     await czekaj(1500)
+    if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
 
     let wynik = "Masz broń! Epsztojka na jej widok ucieka, droga wolna."
     if (!gra.bron) {
         pisz("Nie masz broni... szanse na wygraną to tylko 25%.", "walka")
         await czekaj(1500)
+        if(signal?.aborted) return // nie rozpoczyna walki jezeli zaczeto nowa gre
         gra.lostFight = Math.random() >= 0.25
         wynik = gra.lostFight ? "Epsztojka cię pokonał..." : "Udało się! Szybko, uciekaj!"
     }
     gra.didFightOccur = true
     trwaWalka = false
+    gra.koniec = gra.lostFight
     pisz(wynik, gra.lostFight ? "zle" : "dobrze")
 }
 
