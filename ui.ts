@@ -7,6 +7,9 @@ import {
     rozejrzyj,
     ustawPisz,
     nazwaPokoju,
+    importJSON, 
+    exportJSON,
+    pisz
 } from "./app.js"
 import { maks_energia, Akcja, TypWiadomosci } from "./dane.js"
 
@@ -62,7 +65,7 @@ export function odswiez() {
         }
         b.hidden = !pokaz
     })
-    document.querySelectorAll<HTMLButtonElement>("button:not(#restart)").forEach(b => {
+    document.querySelectorAll<HTMLButtonElement>(".przyciski button:not(#restart)").forEach(b => {
         b.disabled = gra.statusGry !== "trwa"
     })
 }
@@ -93,5 +96,20 @@ $("restart").onclick = () => {
     start()
     odswiez()
 }
+
+const zapisTekst = $("zapisTekst") as HTMLTextAreaElement
+$("eksportuj").onclick = () => {
+    zapisTekst.value = exportJSON()
+}
+$("importuj").onclick = () => {
+    if (!importJSON(zapisTekst.value)) {
+        pisz("Nieprawidlowy JSON.", "zle")
+        return
+    }
+    log.replaceChildren()
+    pisz("Wczytano zapis.")
+    odswiez()
+}
+
 start()
 odswiez()
