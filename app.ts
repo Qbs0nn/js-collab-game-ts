@@ -61,14 +61,13 @@ async function walka() {
         gra.didFightOccur = true
         pisz(wynik, gra.statusGry === "przegrana_walka" ? "zle" : "dobrze")
     } finally {
-        if(signal?.aborted) trwaWalka = false
+        if(!signal?.aborted) trwaWalka = false
         odswiez()
     }
 }
 
 export async function rozejrzyj() {
     if(gra.statusGry !== "trwa" || trwaWalka) return
-    
     switch (gra.pokoj) {
         case 1: pisz("W celi nie ma nic ciekawego."); break
         case 2: pisz(gra.karta ? gra.bron ? "Nie ma już tutaj nic do podniesienia." : "Podniesiono już kartę. Może leży tu coś jeszcze?" : "Na biurku leży karta."); break
@@ -93,7 +92,6 @@ export async function idz(kierunek: Kierunek) {
     try {
         const doPrzodu = kierunek === "przod"
         gra.pokoj += doPrzodu ? 1 : -1
-
         if (gra.pokoj < 1) {
             pisz("Napotkałeś ścianę!", "zle")
             gra.pokoj = 1
